@@ -54,13 +54,13 @@ export default async function AboutPage({
       <section className="py-20">
         <Container className="grid gap-12 lg:grid-cols-2">
           <Reveal>
-            <h2 className="font-display text-2xl font-bold text-navy">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
               {a.visionTitle}
             </h2>
             <p className="mt-3 text-muted">{a.vision}</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <h2 className="font-display text-2xl font-bold text-navy">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
               {a.missionTitle}
             </h2>
             <p className="mt-3 text-muted">{a.mission}</p>
@@ -73,7 +73,7 @@ export default async function AboutPage({
           <Reveal>
             <h2
               id="values-h"
-              className="font-display text-3xl font-bold tracking-tight text-navy"
+              className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl"
             >
               {a.valuesTitle}
             </h2>
@@ -102,19 +102,19 @@ export default async function AboutPage({
           <Reveal>
             <h2
               id="principles-h"
-              className="font-display text-3xl font-bold tracking-tight text-navy"
+              className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl"
             >
               {a.principlesTitle}
             </h2>
           </Reveal>
-          <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {a.principles.map((pr, i) => (
+          <Stagger className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {a.principles.map((pr) => (
               <StaggerItem key={pr}>
-                <div className="h-full rounded-2xl border border-border bg-white p-5 shadow-soft">
-                  <span className="font-display text-2xl font-bold text-gradient">
-                    {String(i + 1).padStart(2, "0")}
+                <div className="flex h-full items-start gap-3 rounded-2xl border border-border bg-white p-5 shadow-soft">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lavender-soft text-galaxy-700">
+                    <Icon name="check" size={16} />
                   </span>
-                  <p className="mt-2 font-semibold text-navy">{pr}</p>
+                  <p className="font-semibold text-navy">{pr}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -124,20 +124,22 @@ export default async function AboutPage({
 
       {/* Privacy + accessibility anchors (linked from footer) */}
       <section id="privacy" className="scroll-mt-20 bg-navy py-20 text-white">
-        <Container className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <h2 className="font-display text-2xl font-bold">
-              {a.privacyTitle}
-            </h2>
-            <p className="mt-3 text-white/70">{a.privacy}</p>
-          </div>
-          <div id="accessibility" className="scroll-mt-20">
-            <h2 className="font-display text-2xl font-bold">
-              {a.accessibilityTitle}
-            </h2>
-            <p className="mt-3 text-white/70">{a.accessibility}</p>
-          </div>
-        </Container>
+        <Reveal>
+          <Container className="grid gap-12 lg:grid-cols-2">
+            <div>
+              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                {a.privacyTitle}
+              </h2>
+              <p className="mt-3 text-white/70">{a.privacy}</p>
+            </div>
+            <div id="accessibility" className="scroll-mt-20">
+              <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                {a.accessibilityTitle}
+              </h2>
+              <p className="mt-3 text-white/70">{a.accessibility}</p>
+            </div>
+          </Container>
+        </Reveal>
       </section>
 
       <JsonLd

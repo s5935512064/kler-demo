@@ -8,50 +8,134 @@
         "role": "primary",
         "displayName": "Galaxy Purple",
         "canonical": "#7661ff",
-        "tonalRamp": ["#22184d", "#2f2270", "#3d2e99", "#4c38d6", "#5f49f0", "#7661ff", "#9d8dff", "#cfc7ff"]
+        "tonalRamp": [
+          "#22184d",
+          "#2f2270",
+          "#3d2e99",
+          "#4c38d6",
+          "#5f49f0",
+          "#7661ff",
+          "#9d8dff",
+          "#cfc7ff"
+        ]
       },
       "mint": {
         "role": "secondary",
         "displayName": "Aurora Mint",
         "canonical": "#50e0cb",
-        "tonalRamp": ["#0c3b35", "#11574e", "#177a6e", "#1fa392", "#2fc6b2", "#50e0cb", "#8fecdf", "#d9f8f2"]
+        "tonalRamp": [
+          "#0c3b35",
+          "#11574e",
+          "#177a6e",
+          "#1fa392",
+          "#2fc6b2",
+          "#50e0cb",
+          "#8fecdf",
+          "#d9f8f2"
+        ]
       },
       "lavender": {
         "role": "primary",
         "displayName": "Lavender",
         "canonical": "#b9a9ff",
-        "tonalRamp": ["#3a2e6e", "#4d3f8f", "#6455b3", "#8174d6", "#9d8dff", "#b9a9ff", "#d4cbff", "#ece7ff"]
+        "tonalRamp": [
+          "#3a2e6e",
+          "#4d3f8f",
+          "#6455b3",
+          "#8174d6",
+          "#9d8dff",
+          "#b9a9ff",
+          "#d4cbff",
+          "#ece7ff"
+        ]
       },
       "navy": {
         "role": "neutral",
         "displayName": "Midnight Navy",
         "canonical": "#1f2146",
-        "tonalRamp": ["#14152e", "#1f2146", "#2b2e5e", "#3a3d63", "#565a82", "#787ca0", "#a7aac4", "#dcdde8"]
+        "tonalRamp": [
+          "#14152e",
+          "#1f2146",
+          "#2b2e5e",
+          "#3a3d63",
+          "#565a82",
+          "#787ca0",
+          "#a7aac4",
+          "#dcdde8"
+        ]
       },
       "moon": {
         "role": "neutral",
         "displayName": "Moon White",
         "canonical": "#f7fafc",
-        "tonalRamp": ["#1f2146", "#3a3d63", "#6b6f8d", "#a7aac4", "#cfd2e0", "#e7e8f1", "#f1f3f8", "#f7fafc"]
+        "tonalRamp": [
+          "#1f2146",
+          "#3a3d63",
+          "#6b6f8d",
+          "#a7aac4",
+          "#cfd2e0",
+          "#e7e8f1",
+          "#f1f3f8",
+          "#f7fafc"
+        ]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Hero and page H1 only; calm clamp ceiling at 3.75rem." },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero and page H1 only; calm clamp ceiling at 3.75rem."
+      },
       "headline": { "displayName": "Headline", "purpose": "Section H2." },
-      "title": { "displayName": "Title", "purpose": "Card and panel headings." },
-      "body": { "displayName": "Body", "purpose": "Prose and UI text; cap at 65-75ch." },
-      "label": { "displayName": "Label", "purpose": "Eyebrow/kicker and uppercase meta." },
-      "thai": { "displayName": "Thai", "purpose": "Thai copy in Prompt at line-height 1.7." }
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and panel headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and UI text; cap at 65-75ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Eyebrow/kicker and uppercase meta."
+      },
+      "thai": {
+        "displayName": "Thai",
+        "purpose": "Thai copy in Prompt at line-height 1.7."
+      }
     },
     "shadows": [
-      { "name": "soft", "value": "0 1px 2px rgb(31 33 70 / 0.04), 0 8px 24px rgb(31 33 70 / 0.06)", "purpose": "Resting shadow for cards, panels, pills, sticky header." },
-      { "name": "lift", "value": "0 2px 4px rgb(31 33 70 / 0.05), 0 18px 48px rgb(31 33 70 / 0.12)", "purpose": "Hover/active elevation for interactive cards and the featured plan." }
+      {
+        "name": "soft",
+        "value": "0 1px 2px rgb(31 33 70 / 0.04), 0 8px 24px rgb(31 33 70 / 0.06)",
+        "purpose": "Resting shadow for cards, panels, pills, sticky header."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 4px rgb(31 33 70 / 0.05), 0 18px 48px rgb(31 33 70 / 0.12)",
+        "purpose": "Hover/active elevation for interactive cards and the featured plan."
+      }
     ],
     "motion": [
-      { "name": "ease-calm", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default exponential ease-out for all state and reveal transitions." },
-      { "name": "fast", "value": "150ms", "purpose": "Micro feedback (tap, toggle)." },
-      { "name": "normal", "value": "250ms", "purpose": "Standard state transitions." },
-      { "name": "expressive", "value": "400ms", "purpose": "Entrance reveals and larger moves." }
+      {
+        "name": "ease-calm",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default exponential ease-out for all state and reveal transitions."
+      },
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Micro feedback (tap, toggle)."
+      },
+      {
+        "name": "normal",
+        "value": "250ms",
+        "purpose": "Standard state transitions."
+      },
+      {
+        "name": "expressive",
+        "value": "400ms",
+        "purpose": "Entrance reveals and larger moves."
+      }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
@@ -129,12 +213,36 @@
       "Bilingual EN/TH as a first-class concern (Sora + Prompt)."
     ],
     "rules": [
-      { "name": "The One Voice Rule", "body": "Galaxy Purple is the only brand accent that carries meaning. Two competing accents means one is wrong — demote it to neutral or mint-as-support.", "section": "colors" },
-      { "name": "The No-Black Rule", "body": "Ink is Midnight Navy (#1f2146), borders #e7e8f1, dark sections navy. Pure #000 never appears; it reads cold and clinical.", "section": "colors" },
-      { "name": "The Gradient-Is-Punctuation Rule", "body": "The purple-to-mint gradient appears on hero CTAs, the mascot halo, icon badges, and at most one feature surface per page. Never the body background, never background-clip:text.", "section": "colors" },
-      { "name": "The One-Eyebrow Rule", "body": "The lavender pill eyebrow opens a major section, never sits above every heading, and is never bare tracked uppercase floating alone.", "section": "typography" },
-      { "name": "The Thai-Parity Rule", "body": "Thai strings render in Prompt at line-height 1.7; never inherit a tight Latin line-height or Latin-only stack.", "section": "typography" },
-      { "name": "The Soft-Only Rule", "body": "Shadows tint with the navy hue at very low alpha and blur wide. A tight, dark, gray shadow reads '2014 Material card.'", "section": "elevation" }
+      {
+        "name": "The One Voice Rule",
+        "body": "Galaxy Purple is the only brand accent that carries meaning. Two competing accents means one is wrong — demote it to neutral or mint-as-support.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Black Rule",
+        "body": "Ink is Midnight Navy (#1f2146), borders #e7e8f1, dark sections navy. Pure #000 never appears; it reads cold and clinical.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gradient-Is-Punctuation Rule",
+        "body": "The purple-to-mint gradient appears on hero CTAs, the mascot halo, icon badges, and at most one feature surface per page. Never the body background, never background-clip:text.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Eyebrow Rule",
+        "body": "The lavender pill eyebrow opens a major section, never sits above every heading, and is never bare tracked uppercase floating alone.",
+        "section": "typography"
+      },
+      {
+        "name": "The Thai-Parity Rule",
+        "body": "Thai strings render in Prompt at line-height 1.7; never inherit a tight Latin line-height or Latin-only stack.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft-Only Rule",
+        "body": "Shadows tint with the navy hue at very low alpha and blur wide. A tight, dark, gray shadow reads '2014 Material card.'",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do keep Moon White (#f7fafc) as the calm canvas and Midnight Navy (#1f2146) as ink; carry warmth through craft, mascot, and type — not bg tints.",

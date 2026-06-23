@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "./logo";
 import { Icon, type IconName } from "./icons";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -20,6 +20,10 @@ type Labels = {
   admin: string;
   backToSite: string;
   search: string;
+  notifications: string;
+  openNav: string;
+  navigation: string;
+  signOut: string;
 };
 
 function NavList({
@@ -78,12 +82,60 @@ export function ConsoleShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   // Close the mobile drawer on navigation (adjust state during render).
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setOpen(false);
   }
+
+  // Drawer behaves as a modal dialog: close on Escape, trap Tab focus, and
+  // move focus inside on open / restore to the trigger on close.
+  useEffect(() => {
+    if (!open) return;
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    const focusables = () =>
+      Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+
+    focusables()[0]?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    // Capture the trigger now so cleanup restores focus to the right node.
+    const trigger = menuButtonRef.current;
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      // Restore focus to the menu trigger when the drawer closes.
+      trigger?.focus();
+    };
+  }, [open]);
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -126,15 +178,21 @@ export function ConsoleShell({
         {sidebar}
       </aside>
 
-      {/* Mobile drawer */}
+      {/* Mobile drawer (modal dialog) */}
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
-            className="absolute inset-0 bg-navy/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-navy/50"
             onClick={() => setOpen(false)}
             aria-hidden
           />
-          <div className="absolute inset-y-0 left-0 w-64 bg-white shadow-lift">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={labels.navigation}
+            className="absolute inset-y-0 left-0 w-64 bg-white shadow-lift"
+          >
             {sidebar}
           </div>
         </div>
@@ -142,31 +200,44 @@ export function ConsoleShell({
 
       <div className="lg:pl-64">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-white/80 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-white px-4 sm:px-6">
           <button
+            ref={menuButtonRef}
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-navy/5 lg:hidden"
-            aria-label="Open navigation"
+            aria-label={labels.openNav}
             aria-expanded={open}
+            aria-haspopup="dialog"
             onClick={() => setOpen(true)}
           >
             <Icon name="menu" />
           </button>
 
-          <div className="hidden items-center gap-2 rounded-full bg-moon px-4 py-2 text-sm text-muted sm:flex">
+          {/* Demo command palette trigger (no-op) — a real control, not a fake field. */}
+          <button
+            type="button"
+            aria-label={labels.search}
+            className="hidden items-center gap-2 rounded-full bg-moon px-4 py-2 text-sm text-muted transition-colors hover:bg-navy/5 hover:text-navy sm:flex"
+          >
             <Icon name="search" size={16} />
-            {labels.search}
-          </div>
+            <span>{labels.search}</span>
+            <kbd className="ml-2 rounded-md border border-border bg-white px-1.5 py-0.5 font-sans text-[11px] font-semibold text-navy-soft">
+              ⌘K
+            </kbd>
+          </button>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <LocaleSwitcher lang={lang} variant="compact" />
             <button
               type="button"
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-navy/5"
-              aria-label="Notifications"
+              aria-label={labels.notifications}
             >
               <Icon name="bell" size={20} />
-              <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-mint ring-2 ring-white" />
+              <span
+                className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-mint ring-2 ring-white"
+                aria-hidden
+              />
             </button>
 
             <div className="flex items-center gap-2.5">
@@ -187,8 +258,8 @@ export function ConsoleShell({
               <input type="hidden" name="lang" value={lang} />
               <button
                 type="submit"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-down/10 hover:text-down"
-                aria-label="Sign out"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-navy/5"
+                aria-label={labels.signOut}
               >
                 <Icon name="logout" size={20} />
               </button>

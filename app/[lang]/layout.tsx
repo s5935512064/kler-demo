@@ -13,11 +13,11 @@ const sora = Sora({
   display: "swap",
 });
 
-// Secondary typeface — supports Thai brand copy.
+// Secondary typeface — carries the whole Thai UI (and the bilingual promise).
 const prompt = Prompt({
-  variable: "--font-prompt",
+  variable: "--font-thai",
   subsets: ["latin", "thai"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -87,10 +87,9 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f2146" },
-  ],
+  // KLER is a light-only product (Moon White canvas); advertise one theme-color
+  // so the mobile browser chrome matches the page in every scheme.
+  themeColor: "#f7fafc",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -111,7 +110,11 @@ export default async function RootLayout({
       lang={lang}
       className={`${sora.variable} ${prompt.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body
+        className={`min-h-full bg-background text-foreground${
+          lang === "th" ? " lang-th" : ""
+        }`}
+      >
         {children}
       </body>
     </html>

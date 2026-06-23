@@ -30,18 +30,24 @@
   --color-ok: #2bb673;
   --color-warn: #f5a524;
   --color-down: #f04438;
+  /* Accessible status text on light/tinted surfaces (≥4.5:1 on Moon/white) */
+  --color-ok-700: #157f4d;
+  --color-warn-700: #8a5a00;
+  --color-down-700: #b42318;
 
   /* Typography */
   --font-sans: var(--font-sora), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display:
     var(--font-sora), "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Thai typeface (next/font sets --font-thai on <html>). */
   --font-prompt:
-    var(--font-prompt), "Inter", ui-sans-serif, system-ui, sans-serif;
+    var(--font-thai), "Inter", ui-sans-serif, system-ui, sans-serif;
 
   /* Corner radius scale */
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 32px;
+  --radius-plate: 40px;
   --radius-hero: 48px;
 
   /* Soft layered shadows (never harsh) */
@@ -74,6 +80,19 @@
     text-rendering: optimizeLegibility;
   }
 
+  /*
+    Thai locale: render the whole tree in Prompt by redefining the font
+    tokens that the Sora utilities resolve, and give Thai prose the
+    looser 1.7 line-height the design system requires.
+  */
+  .lang-th {
+    --font-sans:
+      var(--font-thai), "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display:
+      var(--font-thai), "Inter", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.7;
+  }
+
   ::selection {
     background: color-mix(in srgb, var(--color-galaxy) 22%, transparent);
   }
@@ -97,13 +116,6 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
-}
-
-@utility text-gradient {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 @utility bg-grid {

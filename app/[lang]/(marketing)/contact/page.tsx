@@ -71,7 +71,7 @@ export default async function ContactPage({
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="rounded-[28px] border border-border bg-moon p-7 shadow-soft">
+          <div className="rounded-md border border-border bg-moon p-7 shadow-soft">
             <h2 className="font-display text-xl font-bold text-navy">
               {c.formTitle}
             </h2>

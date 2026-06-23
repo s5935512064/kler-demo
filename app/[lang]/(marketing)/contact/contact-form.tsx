@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { submitContact, type ContactState } from "./actions";
 import { Button } from "@/app/_components/ui";
@@ -29,10 +29,22 @@ function SubmitButton({ send, sending }: { send: string; sending: string }) {
 }
 
 const fieldClass =
-  "mt-1.5 w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-navy outline-none transition-colors placeholder:text-muted/70 focus:border-galaxy";
+  "mt-1.5 w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-navy transition-colors placeholder:text-muted focus:border-galaxy focus:outline-none focus:ring-2 focus:ring-galaxy focus:ring-offset-1";
 
 export function ContactForm({ labels }: { labels: ContactLabels }) {
   const [state, formAction] = useActionState(submitContact, initial);
+  const messageRef = useRef<HTMLParagraphElement>(null);
+
+  // Move focus to the result message on each submit response so screen-reader
+  // and keyboard users are taken straight to the outcome.
+  useEffect(() => {
+    if (state.message) messageRef.current?.focus();
+  }, [state]);
+
+  // On an error response, fields are likely the cause; flag them invalid and
+  // point at the shared message via aria-describedby.
+  const invalid = Boolean(state.message) && !state.ok;
+  const describedBy = state.message ? "contact-feedback" : undefined;
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
@@ -45,6 +57,10 @@ export function ContactForm({ labels }: { labels: ContactLabels }) {
           id="name"
           name="name"
           autoComplete="name"
+          required
+          aria-required="true"
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           className={fieldClass}
           placeholder={labels.namePlaceholder}
         />
@@ -58,6 +74,10 @@ export function ContactForm({ labels }: { labels: ContactLabels }) {
           name="email"
           type="email"
           autoComplete="email"
+          required
+          aria-required="true"
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           className={fieldClass}
           placeholder="you@example.com"
         />
@@ -70,6 +90,10 @@ export function ContactForm({ labels }: { labels: ContactLabels }) {
           id="message"
           name="message"
           rows={4}
+          required
+          aria-required="true"
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           className={fieldClass}
           placeholder={labels.messagePlaceholder}
         />
@@ -77,9 +101,13 @@ export function ContactForm({ labels }: { labels: ContactLabels }) {
 
       {state.message && (
         <p
-          role="status"
-          className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium ${
-            state.ok ? "bg-mint-soft text-ok" : "bg-down/10 text-down"
+          id="contact-feedback"
+          ref={messageRef}
+          tabIndex={-1}
+          role={state.ok ? "status" : "alert"}
+          aria-live={state.ok ? "polite" : "assertive"}
+          className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium outline-none ${
+            state.ok ? "bg-mint-soft text-ok-700" : "bg-down/10 text-down-700"
           }`}
         >
           <Icon name={state.ok ? "check" : "bell"} size={16} />

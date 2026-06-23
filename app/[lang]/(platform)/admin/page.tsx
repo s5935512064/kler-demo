@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { PageHeader, Panel, StatCard } from "@/app/_components/platform-ui";
 import { BarChart, Donut } from "@/app/_components/charts";
 import { StatusPill, ButtonLink } from "@/app/_components/ui";
-import { Icon } from "@/app/_components/icons";
 import {
   adminKpis,
   mrrSeries,
@@ -16,6 +16,8 @@ import {
   localized,
   type Locale,
 } from "@/app/_lib/i18n";
+import { getDictionary } from "@/app/_lib/dictionaries";
+import { getSession, can } from "@/app/_lib/auth";
 
 export const metadata: Metadata = {
   title: "Admin · Monitoring",
@@ -29,17 +31,34 @@ export default async function AdminMonitoringPage({
 }) {
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : defaultLocale;
+
+  // Granular guard: monitoring overview requires view_monitoring.
+  const session = await getSession();
+  if (!session) redirect(`/${locale}/login`);
+  if (!can(session.role, "view_monitoring")) redirect(`/${locale}/dashboard`);
+
+  const dict = (await getDictionary(locale)).admin;
   const incidents = systemServices.filter((s) => s.status !== "ok").length;
+
+  // Redundant text cue for the color-only severity dots in the activity feed.
+  const severityLabel = (level: "ok" | "warn") =>
+    level === "warn"
+      ? locale === "th"
+        ? "ต้องตรวจสอบ"
+        : "Attention"
+      : locale === "th"
+        ? "ปกติ"
+        : "Healthy";
 
   return (
     <>
       <PageHeader
-        title="Platform monitoring"
-        subtitle="Real-time health of the KLER companion platform."
+        title={dict.overviewTitle}
+        subtitle={dict.overviewSubtitle}
         action={
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint-soft px-3 py-1.5 text-sm font-semibold text-ok">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-ok" />
-            Live
+          <span className="inline-flex items-center gap-2 rounded-full bg-mint-soft px-3 py-1.5 text-sm font-semibold text-ok-700">
+            <span className="h-2 w-2 rounded-full bg-ok" aria-hidden />
+            {dict.updated.replace("{time}", "12:04")}
           </span>
         }
       />
@@ -61,7 +80,7 @@ export default async function AdminMonitoringPage({
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* MRR bar chart */}
         <Panel
-          title="Monthly recurring revenue"
+          title={dict.mrrTitle}
           className="lg:col-span-2"
           action={
             <ButtonLink
@@ -69,18 +88,16 @@ export default async function AdminMonitoringPage({
               variant="ghost"
               icon="arrow"
             >
-              Details
+              {dict.details}
             </ButtonLink>
           }
         >
           <BarChart data={mrrSeries} />
-          <p className="mt-3 text-xs text-muted">
-            USD thousands · last 12 months
-          </p>
+          <p className="mt-3 text-xs text-muted">{dict.mrrCaption}</p>
         </Panel>
 
         {/* Plan mix donut */}
-        <Panel title="Plan mix">
+        <Panel title={dict.planMix}>
           <div className="flex flex-col items-center gap-5">
             <Donut data={planMix} />
             <ul className="w-full space-y-2">
@@ -93,6 +110,7 @@ export default async function AdminMonitoringPage({
                     <span
                       className="h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: p.color }}
+                      aria-hidden
                     />
                     {p.name}
                   </span>
@@ -107,13 +125,15 @@ export default async function AdminMonitoringPage({
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {/* System health */}
         <Panel
-          title="System health"
+          title={dict.systemHealth}
           className="lg:col-span-2"
           action={
             <StatusPill
               status={incidents ? "warn" : "ok"}
               label={
-                incidents ? `${incidents} degraded` : "All systems operational"
+                incidents
+                  ? dict.degraded.replace("{count}", String(incidents))
+                  : dict.allOperational
               }
             />
           }
@@ -122,10 +142,12 @@ export default async function AdminMonitoringPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-muted">
-                  <th className="pb-3 font-semibold">Service</th>
-                  <th className="pb-3 font-semibold">Uptime</th>
-                  <th className="pb-3 font-semibold">Latency</th>
-                  <th className="pb-3 text-right font-semibold">Status</th>
+                  <th className="pb-3 font-semibold">{dict.colService}</th>
+                  <th className="pb-3 font-semibold">{dict.colUptime}</th>
+                  <th className="pb-3 font-semibold">{dict.colLatency}</th>
+                  <th className="pb-3 text-right font-semibold">
+                    {dict.colStatus}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -144,8 +166,8 @@ export default async function AdminMonitoringPage({
           </div>
         </Panel>
 
-        {/* Live event feed */}
-        <Panel title="Live events">
+        {/* Recent activity feed */}
+        <Panel title={dict.activityTitle}>
           <ul className="space-y-4">
             {liveEvents.map((e, i) => (
               <li key={i} className="flex gap-3">
@@ -153,6 +175,8 @@ export default async function AdminMonitoringPage({
                   className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
                     e.level === "warn" ? "bg-warn" : "bg-ok"
                   }`}
+                  role="img"
+                  aria-label={severityLabel(e.level)}
                 />
                 <div>
                   <p className="text-sm leading-snug text-navy">{e.text}</p>

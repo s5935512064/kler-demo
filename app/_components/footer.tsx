@@ -17,7 +17,8 @@ export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         { label: l.features, href: href("/features") },
         { label: l.pricing, href: href("/pricing") },
         { label: l.glasses, href: href("/features#glasses") },
-        { label: l.family, href: href("/features#family") },
+        // The "family" anchor doesn't exist on the page — link to Features.
+        { label: l.family, href: href("/features") },
       ],
     },
     {
@@ -31,11 +32,11 @@ export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     },
     {
       title: f.platform,
+      // Public footer only exposes the sign-in gate, never authed console
+      // routes (Dashboard/Billing require auth; Admin/Status are operator-only).
       links: [
-        { label: l.dashboard, href: href("/dashboard") },
-        { label: l.billing, href: href("/billing") },
-        { label: l.admin, href: href("/admin") },
-        { label: l.status, href: href("/admin/system") },
+        { label: l.dashboard, href: href("/login") },
+        { label: l.billing, href: href("/login") },
       ],
     },
   ];

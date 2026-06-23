@@ -2,7 +2,12 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { demoUsers, SESSION_COOKIE, type UserRole } from "@/app/_lib/auth";
+import {
+  demoUsers,
+  serializeSession,
+  SESSION_COOKIE,
+  type UserRole,
+} from "@/app/_lib/auth";
 import { isLocale, defaultLocale } from "@/app/_lib/i18n";
 
 function safeLocale(value: FormDataEntryValue | null) {
@@ -16,7 +21,7 @@ export async function signIn(formData: FormData) {
   const locale = safeLocale(formData.get("lang"));
   const user = demoUsers[role] ?? demoUsers.subscriber;
 
-  (await cookies()).set(SESSION_COOKIE, JSON.stringify(user), {
+  (await cookies()).set(SESSION_COOKIE, serializeSession(user), {
     httpOnly: true,
     sameSite: "lax",
     path: "/",

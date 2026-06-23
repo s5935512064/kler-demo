@@ -78,12 +78,17 @@ export function StatCard({
       </div>
       <p className="mt-3 font-display text-3xl font-bold text-navy">{value}</p>
       {delta && (
-        <p
-          className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold ${
-            trend === "down" ? "text-down" : "text-ok"
-          }`}
-        >
-          <Icon name="chart" size={14} />
+        <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-navy-soft">
+          <Icon
+            name="arrow"
+            size={14}
+            aria-hidden
+            className={
+              trend === "down"
+                ? "rotate-45 text-down-700"
+                : "-rotate-45 text-ok-700"
+            }
+          />
           {delta} vs last month
         </p>
       )}

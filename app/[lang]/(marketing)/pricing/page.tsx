@@ -67,7 +67,7 @@ export default async function PricingPage({
               <StaggerItem key={plan.id} className="h-full">
                 <HoverLift className="h-full">
                   <div
-                    className={`relative flex h-full flex-col rounded-[28px] border p-7 ${
+                    className={`relative flex h-full flex-col rounded-lg border p-7 ${
                       plan.featured
                         ? "border-galaxy bg-white shadow-lift ring-1 ring-galaxy/30"
                         : "border-border bg-white shadow-soft"
@@ -84,11 +84,13 @@ export default async function PricingPage({
                     <p className="mt-1 text-sm text-muted">{plan.tagline}</p>
                     <div className="mt-5 flex items-end gap-1">
                       <span className="font-display text-4xl font-bold text-navy">
-                        ${plan.price}
+                        {plan.price === 0 ? p.free : `$${plan.price}`}
                       </span>
-                      <span className="mb-1 text-sm text-muted">
-                        {p.perMonth}
-                      </span>
+                      {plan.price > 0 && (
+                        <span className="mb-1 text-sm text-muted">
+                          {p.perMonth}
+                        </span>
+                      )}
                     </div>
                     <ul className="mt-6 flex-1 space-y-3">
                       {plan.features.map((feat) => (
@@ -129,7 +131,7 @@ export default async function PricingPage({
               {p.faqTitle}
             </h2>
           </Reveal>
-          <div className="mt-10 divide-y divide-border rounded-[24px] border border-border bg-white">
+          <div className="mt-10 divide-y divide-border rounded-lg border border-border bg-white">
             {p.faqs.map((faq) => (
               <details key={faq.q} className="group p-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-navy">

@@ -2,38 +2,31 @@ import Image from "next/image";
 import Link from "next/link";
 
 /**
- * KLER logo lockup — symbol + wordmark. Respects brand "do not recolor"
- * rule by using the supplied asset. Wordmark uses the display font.
+ * KLER logo lockup. Respects the brand "do not recolor" rule by using the
+ * supplied asset. The link is aria-labelled, so the image is decorative.
  */
 export function Logo({
   href = "/",
-  withWord = true,
   className = "",
 }: {
   href?: string;
-  withWord?: boolean;
   className?: string;
 }) {
   return (
     <Link
       href={href}
       aria-label="KLER home"
-      className={`inline-flex items-center gap-2.5 ${className}`}
+      className={`inline-flex items-center ${className}`}
     >
       <Image
         src="/assets/kler_logo.png"
-        alt="logo"
-        width={0}
-        height={0}
-        sizes="100vw"
-        className="h-auto w-48 object-contain"
+        alt=""
+        width={800}
+        height={400}
+        sizes="128px"
+        className="h-8 w-auto object-contain"
         priority
       />
-      {/* {withWord && (
-        <span className="font-display text-xl font-bold tracking-tight text-navy">
-          KLER
-        </span>
-      )} */}
     </Link>
   );
 }

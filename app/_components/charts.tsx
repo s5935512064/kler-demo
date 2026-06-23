@@ -8,16 +8,20 @@ export function Sparkline({
   width = 320,
   height = 72,
   className = "",
+  label,
 }: {
   data: number[];
   width?: number;
   height?: number;
   className?: string;
+  /** Accessible description; defaults to the line's actual direction. */
+  label?: string;
 }) {
+  if (data.length === 0) return null;
   const max = Math.max(...data);
   const min = Math.min(...data);
   const range = max - min || 1;
-  const stepX = width / (data.length - 1);
+  const stepX = width / Math.max(1, data.length - 1);
   const pts = data.map((d, i) => {
     const x = i * stepX;
     const y = height - ((d - min) / range) * (height - 8) - 4;
@@ -25,26 +29,29 @@ export function Sparkline({
   });
   const line = pts.map(([x, y]) => `${x},${y}`).join(" ");
   const area = `${pts[0][0]},${height} ${line} ${pts[pts.length - 1][0]},${height}`;
+  const last = data[data.length - 1];
+  const first = data[0];
+  const trend = last > first ? "rising" : last < first ? "falling" : "flat";
 
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className={`w-full ${className}`}
+      className={`w-full text-galaxy ${className}`}
       role="img"
-      aria-label="Activity trend, increasing"
+      aria-label={label ?? `Trend, ${trend}`}
       preserveAspectRatio="none"
     >
       <defs>
         <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#7661ff" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#7661ff" stopOpacity="0" />
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
         </linearGradient>
       </defs>
       <polygon points={area} fill="url(#spark-fill)" />
       <polyline
         points={line}
         fill="none"
-        stroke="#7661ff"
+        stroke="currentColor"
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -72,7 +79,7 @@ export function BarChart({
         <div key={d.month} className="flex flex-1 flex-col items-center gap-2">
           <div className="flex w-full flex-1 items-end">
             <div
-              className="w-full rounded-t-lg bg-gradient-to-t from-galaxy to-lavender transition-all"
+              className="w-full rounded-t-lg bg-galaxy transition-all"
               style={{ height: `${(d.value / max) * 100}%` }}
               title={`${d.month}: $${d.value}k`}
             />

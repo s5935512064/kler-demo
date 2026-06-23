@@ -17,6 +17,13 @@ export const currentUser = {
   familyMembers: 3,
 };
 
+// Family members. `role` is a key the settings page maps to a localized label.
+export const familyMembers = [
+  { name: "Aria Chen", role: "owner" as const, initials: "AC" },
+  { name: "David Chen", role: "member" as const, initials: "DC" },
+  { name: "Grandpa Chen", role: "careRecipient" as const, initials: "GC" },
+];
+
 export const subscription = {
   plan: planById("plus") as Plan,
   status: "active" as "active" | "past_due" | "canceled",
@@ -108,10 +115,38 @@ export const mrrSeries = [
   { month: "Jun", value: 612 },
 ];
 
+// Colors reference design tokens (SVG stroke can't take Tailwind classes).
 export const planMix = [
-  { name: "Companion (Free)", share: 41, color: "#b9a9ff" },
-  { name: "Plus", share: 39, color: "#7661ff" },
-  { name: "Family", share: 20, color: "#50e0cb" },
+  { name: "Companion (Free)", share: 41, color: "var(--color-lavender)" },
+  { name: "Plus", share: 39, color: "var(--color-galaxy)" },
+  { name: "Family", share: 20, color: "var(--color-mint)" },
+];
+
+/**
+ * Plan economics for the revenue view. `revenueShare` is the slice of total
+ * MRR each plan contributes — this is what BOTH the revenue donut and the
+ * ARPU list are driven from, so the two visuals stay consistent (the admin
+ * overview donut uses `planMix`, which is the subscriber-count mix instead).
+ */
+export const planEconomics = [
+  {
+    name: "Family",
+    arpu: 29,
+    revenueShare: 62,
+    color: "var(--color-mint)",
+  },
+  {
+    name: "Plus",
+    arpu: 12,
+    revenueShare: 31,
+    color: "var(--color-galaxy)",
+  },
+  {
+    name: "Companion (Free)",
+    arpu: 0,
+    revenueShare: 7,
+    color: "var(--color-lavender)",
+  },
 ];
 
 export const systemServices = [

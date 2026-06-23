@@ -22,6 +22,7 @@ export function proxy(request: NextRequest) {
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
     pathname === "/manifest.webmanifest" ||
+    pathname === "/opengraph-image" ||
     PUBLIC_FILE.test(pathname)
   ) {
     return;

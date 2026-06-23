@@ -3,17 +3,11 @@ import Image from "next/image";
 import {
   Container,
   Eyebrow,
-  Card,
   IconBadge,
   ButtonLink,
 } from "@/app/_components/ui";
 import { Icon, type IconName } from "@/app/_components/icons";
-import {
-  Reveal,
-  Stagger,
-  StaggerItem,
-  HoverLift,
-} from "@/app/_components/motion";
+import { Reveal, Stagger, StaggerItem } from "@/app/_components/motion";
 import { JsonLd, breadcrumbSchema } from "@/app/_components/json-ld";
 import {
   isLocale,
@@ -79,20 +73,22 @@ export default async function FeaturesPage({
 
       <section className="py-20">
         <Container>
-          <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Denser 2-col list with inline badges — distinct from the
+              icon-badge card grids on Home/About so the surfaces don't repeat. */}
+          <Stagger className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
             {capabilities.map((c) => (
               <StaggerItem key={c.title}>
-                <HoverLift>
-                  <Card className="h-full transition-shadow hover:shadow-lift">
-                    <IconBadge name={c.icon} />
-                    <h2 className="mt-5 font-display text-lg font-semibold text-navy">
+                <div className="flex gap-4">
+                  <IconBadge name={c.icon} />
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-navy">
                       {c.title}
                     </h2>
                     <p className="mt-2 text-sm leading-6 text-muted">
                       {c.body}
                     </p>
-                  </Card>
-                </HoverLift>
+                  </div>
+                </div>
               </StaggerItem>
             ))}
           </Stagger>
@@ -103,10 +99,9 @@ export default async function FeaturesPage({
       <section className="bg-moon py-20" aria-labelledby="app-h">
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <Reveal>
-            <Eyebrow>{f.app.eyebrow}</Eyebrow>
             <h2
               id="app-h"
-              className="mt-4 font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
+              className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
             >
               {f.app.title}
             </h2>
@@ -142,10 +137,9 @@ export default async function FeaturesPage({
       <section id="glasses" className="scroll-mt-20 py-20">
         <Container>
           <Reveal>
-            <div className="rounded-[40px] bg-navy px-8 py-14 text-white sm:px-14">
+            <div className="rounded-plate bg-navy px-8 py-14 text-white sm:px-14">
               <div className="max-w-2xl">
-                <Eyebrow>{f.glasses.eyebrow}</Eyebrow>
-                <h2 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+                <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                   {f.glasses.title}
                 </h2>
                 <p className="mt-4 text-lg text-white/70">{f.glasses.body}</p>

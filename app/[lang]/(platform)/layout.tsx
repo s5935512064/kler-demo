@@ -68,6 +68,14 @@ export default async function PlatformLayout({
         admin: dict.console.admin,
         backToSite: dict.console.backToSite,
         search: dict.console.search,
+        // Console chrome a11y labels (not in the page dictionaries yet).
+        notifications:
+          locale === "th"
+            ? "การแจ้งเตือน มีรายการใหม่"
+            : "Notifications, unread",
+        openNav: locale === "th" ? "เปิดเมนู" : "Open navigation",
+        navigation: locale === "th" ? "เมนูนำทาง" : "Navigation",
+        signOut: locale === "th" ? "ออกจากระบบ" : "Sign out",
       }}
       homeHref={`/${locale}`}
       signOutAction={signOut}

@@ -5,19 +5,34 @@ import { StatusPill, ButtonLink, Button } from "@/app/_components/ui";
 import { Icon } from "@/app/_components/icons";
 import { subscription, invoices } from "@/app/_lib/mock-data";
 import { plans } from "@/app/_lib/plans";
+import { isLocale, defaultLocale, type Locale } from "@/app/_lib/i18n";
+import { getDictionary } from "@/app/_lib/dictionaries";
+import { CancelButton } from "./cancel-button";
 
 export const metadata: Metadata = {
   title: "Billing & Subscription",
   robots: { index: false, follow: false },
 };
 
-export default function BillingPage() {
+export default async function BillingPage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  const locale: Locale = isLocale(lang) ? lang : defaultLocale;
+  const dict = (await getDictionary(locale)).billing;
+  const free = locale === "th" ? "ฟรี" : "Free";
+  const canceling = locale === "th" ? "กำลังยกเลิก…" : "Canceling…";
+
+  const formatAmount = (amount: number) =>
+    amount === 0 ? free : `$${amount}.00`;
+  const statusLabel = (status: string) =>
+    status === "Paid" ? dict.paid : status === "Trial" ? dict.trial : status;
+
   return (
     <>
-      <PageHeader
-        title="Billing & subscription"
-        subtitle="Manage your plan, payment method and invoices."
-      />
+      <PageHeader title={dict.title} subtitle={dict.subtitle} />
 
       {/* Current plan */}
       <Panel className="mb-6">
@@ -25,21 +40,28 @@ export default function BillingPage() {
           <div>
             <div className="flex items-center gap-3">
               <h2 className="font-display text-xl font-bold text-navy">
-                {subscription.plan.name} plan
+                {subscription.plan.name} {dict.planSuffix}
               </h2>
               <StatusPill
                 status={subscription.status === "active" ? "ok" : "warn"}
-                label={subscription.status === "active" ? "Active" : "Past due"}
+                label={
+                  subscription.status === "active" ? dict.active : dict.pastDue
+                }
               />
             </div>
             <p className="mt-1 text-sm text-muted">
-              ${subscription.plan.price}/month · renews {subscription.renewsOn}
+              ${subscription.plan.price}
+              {dict.perMonth} · {dict.renews} {subscription.renewsOn}
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="secondary">Cancel</Button>
+            <CancelButton
+              label={dict.cancel}
+              pendingLabel={canceling}
+              confirmText={dict.cancelConfirm}
+            />
             <ButtonLink href="#plans" variant="primary" icon="arrow">
-              Change plan
+              {dict.changePlan}
             </ButtonLink>
           </div>
         </div>
@@ -47,7 +69,7 @@ export default function BillingPage() {
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
             <div className="mb-1.5 flex justify-between text-xs text-muted">
-              <span>Family seats</span>
+              <span>{dict.seats}</span>
               <span>
                 {subscription.seatsUsed}/{subscription.seatsTotal}
               </span>
@@ -61,12 +83,18 @@ export default function BillingPage() {
             <Icon name="card" size={22} className="text-galaxy" />
             <div className="text-sm">
               <p className="font-semibold text-navy">
-                {subscription.card.brand} ending {subscription.card.last4}
+                {subscription.card.brand} {dict.ending}{" "}
+                {subscription.card.last4}
               </p>
-              <p className="text-muted">Expires {subscription.card.exp}</p>
+              <p className="text-muted">
+                {dict.expires} {subscription.card.exp}
+              </p>
             </div>
-            <button className="ml-auto text-sm font-semibold text-galaxy-700 hover:underline">
-              Update
+            <button
+              type="button"
+              className="ml-auto inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-galaxy-700 hover:bg-lavender-soft"
+            >
+              {dict.update}
             </button>
           </div>
         </div>
@@ -77,7 +105,7 @@ export default function BillingPage() {
         id="plans"
         className="mb-3 scroll-mt-20 font-display text-lg font-semibold text-navy"
       >
-        Available plans
+        {dict.availablePlans}
       </h2>
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
         {plans.map((p) => {
@@ -97,13 +125,15 @@ export default function BillingPage() {
                 </h3>
                 {current && (
                   <span className="rounded-full bg-lavender-soft px-2.5 py-1 text-xs font-semibold text-galaxy-700">
-                    Current
+                    {dict.current}
                   </span>
                 )}
               </div>
               <p className="mt-2 font-display text-2xl font-bold text-navy">
                 ${p.price}
-                <span className="text-sm font-normal text-muted">/mo</span>
+                <span className="text-sm font-normal text-muted">
+                  {dict.perMonth}
+                </span>
               </p>
               <ul className="mt-4 space-y-2">
                 {p.features.slice(0, 4).map((f) => (
@@ -125,7 +155,9 @@ export default function BillingPage() {
                 disabled={current}
                 className="mt-5 w-full"
               >
-                {current ? "Current plan" : `Switch to ${p.name}`}
+                {current
+                  ? dict.currentPlan
+                  : dict.switchTo.replace("{name}", p.name)}
               </Button>
             </div>
           );
@@ -133,40 +165,89 @@ export default function BillingPage() {
       </div>
 
       {/* Invoices */}
-      <Panel title="Invoices">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-wider text-muted">
-                <th className="pb-3 font-semibold">Invoice</th>
-                <th className="pb-3 font-semibold">Date</th>
-                <th className="pb-3 font-semibold">Amount</th>
-                <th className="pb-3 font-semibold">Status</th>
-                <th className="pb-3 text-right font-semibold">Receipt</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+      <Panel title={dict.invoices}>
+        {invoices.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted">
+            {dict.invoicesEmpty}
+          </p>
+        ) : (
+          <>
+            {/* Mobile: stacked cards */}
+            <ul className="space-y-3 sm:hidden">
               {invoices.map((inv) => (
-                <tr key={inv.id}>
-                  <td className="py-3 font-medium text-navy">{inv.id}</td>
-                  <td className="py-3 text-muted">{inv.date}</td>
-                  <td className="py-3 text-navy">${inv.amount}.00</td>
-                  <td className="py-3">
+                <li
+                  key={inv.id}
+                  className="rounded-[16px] border border-border p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-navy">{inv.id}</span>
                     <StatusPill
                       status={inv.status === "Paid" ? "ok" : "neutral"}
-                      label={inv.status}
+                      label={statusLabel(inv.status)}
                     />
-                  </td>
-                  <td className="py-3 text-right">
-                    <button className="text-sm font-semibold text-galaxy-700 hover:underline">
-                      Download
-                    </button>
-                  </td>
-                </tr>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-sm">
+                    <span className="text-muted">{inv.date}</span>
+                    <span className="text-navy">
+                      {formatAmount(inv.amount)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={dict.downloadAria.replace("{id}", inv.id)}
+                    className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-galaxy-700 hover:bg-lavender-soft"
+                  >
+                    <Icon name="arrow" size={16} className="rotate-90" />
+                    {dict.download}
+                  </button>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+
+            {/* Desktop: table */}
+            <div className="hidden sm:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs uppercase tracking-wider text-muted">
+                    <th className="pb-3 font-semibold">{dict.colInvoice}</th>
+                    <th className="pb-3 font-semibold">{dict.colDate}</th>
+                    <th className="pb-3 font-semibold">{dict.colAmount}</th>
+                    <th className="pb-3 font-semibold">{dict.colStatus}</th>
+                    <th className="pb-3 text-right font-semibold">
+                      {dict.colReceipt}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {invoices.map((inv) => (
+                    <tr key={inv.id}>
+                      <td className="py-3 font-medium text-navy">{inv.id}</td>
+                      <td className="py-3 text-muted">{inv.date}</td>
+                      <td className="py-3 text-navy">
+                        {formatAmount(inv.amount)}
+                      </td>
+                      <td className="py-3">
+                        <StatusPill
+                          status={inv.status === "Paid" ? "ok" : "neutral"}
+                          label={statusLabel(inv.status)}
+                        />
+                      </td>
+                      <td className="py-3 text-right">
+                        <button
+                          type="button"
+                          aria-label={dict.downloadAria.replace("{id}", inv.id)}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-galaxy-700 hover:bg-lavender-soft"
+                        >
+                          {dict.download}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </Panel>
     </>
   );

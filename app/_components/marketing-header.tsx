@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { marketingNav } from "../_lib/site";
 import { localized, type Locale } from "../_lib/i18n";
 import { Logo } from "./logo";
@@ -26,16 +26,54 @@ export function MarketingHeader({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setOpen(false);
   }
 
+  // While the mobile drawer is open: move focus to the first item, restore it
+  // to the toggle on close, trap Tab within the drawer and close on Escape.
+  useEffect(() => {
+    if (!open) return;
+
+    const nav = navRef.current;
+    const focusables = nav?.querySelectorAll<HTMLElement>(
+      "a[href], button:not([disabled])",
+    );
+    focusables?.[0]?.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !focusables || focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   const href = (path: string) => localized(lang, path);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-white">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         <Logo href={href("/")} />
 
@@ -71,12 +109,19 @@ export function MarketingHeader({
         </div>
 
         <button
+          ref={toggleRef}
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-navy hover:bg-navy/5 md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-navy hover:bg-navy/5 md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() =>
+            setOpen((v) => {
+              // Restore focus to the toggle when closing via the same button.
+              if (v) toggleRef.current?.focus();
+              return !v;
+            })
+          }
         >
           <Icon name={open ? "close" : "menu"} />
         </button>
@@ -84,6 +129,7 @@ export function MarketingHeader({
 
       {open && (
         <nav
+          ref={navRef}
           id="mobile-nav"
           aria-label="Mobile"
           className="border-t border-border bg-white px-5 py-4 md:hidden"

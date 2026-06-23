@@ -42,7 +42,9 @@ export function LocaleSwitcher({
             type="button"
             onClick={() => switchTo(loc)}
             aria-pressed={active}
-            className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
+            className={`rounded-full font-semibold transition-colors ${
+              variant === "compact" ? "px-2.5 py-1" : "px-4 py-2.5"
+            } ${
               active
                 ? "bg-white text-galaxy-700 shadow-soft"
                 : "text-muted hover:text-navy"

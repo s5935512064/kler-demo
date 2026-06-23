@@ -9,7 +9,10 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
     <script
       type="application/ld+json"
       // Data is build-time/static and trusted; this is the documented pattern.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Escape `<` so a stray "</script>" in any string can't break out.
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }
@@ -41,11 +44,6 @@ export const softwareAppSchema = {
     lowPrice: "0",
     highPrice: "29",
     offerCount: "3",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "1280",
   },
 };
 

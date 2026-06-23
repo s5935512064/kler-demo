@@ -6,9 +6,9 @@ brand
 
 > **Dual-surface system.** KLER ships two first-class surfaces that share one
 > design system: a **brand** marketing site (`app/[lang]/(marketing)` — home,
-> features, pricing, about, contact) where design *is* the product, and a
+> features, pricing, about, contact) where design _is_ the product, and a
 > **product** console (`app/[lang]/(platform)` — dashboard, devices, billing,
-> settings, and the admin monitoring section) where design *serves* the task.
+> settings, and the admin monitoring section) where design _serves_ the task.
 > The default register is `brand` (the homepage), but console work should be
 > treated as `product`: clarity, density, and workflow over persuasion.
 
@@ -47,7 +47,7 @@ subscribers manage their companion and lets operators keep the platform healthy.
 - **Lead emotion to evoke:** **calm trust / reassurance.** Quiet, steady,
   dependable. "Technology should disappear; confidence should appear." Calm
   before exciting; reassuring before impressive.
-- **Voice:** plain, gentle, human. Speaks *with* people, not at them. Bilingual
+- **Voice:** plain, gentle, human. Speaks _with_ people, not at them. Bilingual
   EN/TH — Thai is a first-class language, not an afterthought.
 
 ## Anti-references
@@ -56,32 +56,32 @@ What KLER must **NOT** look or feel like (each is an active trap to design again
 
 1. **Cold / clinical health-tech** — no hospital blue, medical dashboards,
    insurance-portal coldness, diagnostic interfaces. KLER supports care; it is
-   not a hospital. Users should feel *supported, not examined*.
+   not a hospital. Users should feel _supported, not examined_.
 2. **Generic SaaS startup** — no hero-KPI counters, endless identical feature
    cards, purple startup gradients, stock SaaS illustrations, or B2B
    dashboard-first framing. KLER is a companion, not a CRM.
 3. **Childish / toy-like** — no preschool aesthetics, rainbow palettes, cartoon
    game UI, or sticker-pack language. Families trust KLER with important
-   moments; the mascot is *comforting, not childish*.
+   moments; the mascot is _comforting, not childish_.
 4. **Dark terminal / hacker** — no neon cyberpunk, black terminal UI, fintech
    darkness, Matrix themes. Default state is **Moon White**; calm and approachable.
 5. **AI pet app** — no Tamagotchi/virtual-pet mechanics or reward loops. The
-   mascot is a *guide, not the destination*. Relationship is Human → KLER →
+   mascot is a _guide, not the destination_. Relationship is Human → KLER →
    Better Life, never Human → Cute Dog.
 6. **Children's education app** — no Duolingo-clone aesthetics, XP bars, or
    gamification overload. Learning is one capability, not the whole brand.
 7. **Futuristic sci-fi AI** — no floating holograms, humanoid robots, AGI/space
    imagery. KLER lives inside everyday home, family, and community life.
 8. **Surveillance tech** — no camera-eye motifs, tracking/monitoring framing,
-   facial-recognition or Big-Brother symbolism. KLER *understands*, it does not
-   *watch*. (Note: the admin "monitoring" console is operational telemetry, kept
+   facial-recognition or Big-Brother symbolism. KLER _understands_, it does not
+   _watch_. (Note: the admin "monitoring" console is operational telemetry, kept
    visually calm and human — not surveillance theater.)
 9. **Corporate enterprise software** — no consulting visuals, workflow diagrams,
    org charts, KPI-heavy storytelling, or government-software feel. KLER serves
    humans, not organizations.
 10. **Emotionally manipulative AI** — no artificial dependency, lonely-user
     narratives, "you only need KLER," or human-replacement messaging. KLER
-    *strengthens* human connection; it never replaces it.
+    _strengthens_ human connection; it never replaces it.
 
 Cross-register slop bans still apply: gradient text as decoration, side-stripe
 accent borders, glassmorphism-by-default, identical card grids, and a tracked

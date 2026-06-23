@@ -1,4 +1,5 @@
 import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 /**
@@ -67,14 +68,59 @@ export const demoUsers: Record<UserRole, Session> = {
 
 export const SESSION_COOKIE = "kler_session";
 
-/** Read the current mock session from cookies (server only). */
+/**
+ * Secret used to sign the session cookie. In production this MUST be set via
+ * the SESSION_SECRET environment variable — the dev fallback below is public
+ * and provides no real protection. The signature stops a client from simply
+ * editing the JSON payload to e.g. forge `role: "admin"`.
+ */
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ?? "kler-dev-insecure-secret-change-in-production";
+
+function sign(payload: string): string {
+  return createHmac("sha256", SESSION_SECRET).update(payload).digest("hex");
+}
+
+/** Build a signed cookie value: `<json>.<hmac>`. */
+export function serializeSession(session: Session): string {
+  const payload = JSON.stringify(session);
+  return `${payload}.${sign(payload)}`;
+}
+
+function verify(payload: string, signature: string): boolean {
+  const expected = sign(payload);
+  // Constant-time compare; lengths must match for timingSafeEqual.
+  if (expected.length !== signature.length) return false;
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
+}
+
+function isSessionShape(value: unknown): value is Session {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.role === "string" &&
+    v.role in rolePermissions &&
+    typeof v.name === "string" &&
+    typeof v.email === "string" &&
+    typeof v.initials === "string"
+  );
+}
+
+/** Read + verify the current session from cookies (server only). */
 export async function getSession(): Promise<Session | null> {
   const raw = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!raw) return null;
+
+  // Split on the LAST dot so the JSON payload itself can contain dots.
+  const lastDot = raw.lastIndexOf(".");
+  if (lastDot === -1) return null;
+  const payload = raw.slice(0, lastDot);
+  const signature = raw.slice(lastDot + 1);
+  if (!verify(payload, signature)) return null;
+
   try {
-    const parsed = JSON.parse(raw) as Session;
-    if (parsed.role in rolePermissions) return parsed;
-    return null;
+    const parsed: unknown = JSON.parse(payload);
+    return isSessionShape(parsed) ? parsed : null;
   } catch {
     return null;
   }

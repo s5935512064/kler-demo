@@ -4,7 +4,7 @@ import Image from "next/image";
 // Root not-found — renders inside the root layout (no marketing chrome).
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-moon px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-moon px-6 text-center">
       <Image
         src="/assets/kler_logo.png"
         alt=""
@@ -12,7 +12,7 @@ export default function NotFound() {
         height={64}
         className="h-16 w-16 object-contain"
       />
-      <p className="mt-8 font-display text-6xl font-bold text-gradient">404</p>
+      <p className="mt-8 font-display text-6xl font-bold text-galaxy">404</p>
       <h1 className="mt-4 font-display text-2xl font-bold text-navy">
         KLER couldn’t find that page
       </h1>

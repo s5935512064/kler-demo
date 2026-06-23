@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Container, Eyebrow, ButtonLink } from "@/app/_components/ui";
 import {
-  Container,
-  Eyebrow,
-  ButtonLink,
-  Card,
-  IconBadge,
-} from "@/app/_components/ui";
+  KlerMascotStage,
+  type MascotMode,
+} from "@/app/_components/kler-mascot-stage";
 import { Icon, type IconName } from "@/app/_components/icons";
-import {
-  Reveal,
-  Stagger,
-  StaggerItem,
-  HoverLift,
-} from "@/app/_components/motion";
-import {
-  JsonLd,
-  softwareAppSchema,
-  faqSchema,
-} from "@/app/_components/json-ld";
+import { Reveal, Stagger, StaggerItem } from "@/app/_components/motion";
+import { JsonLd, softwareAppSchema } from "@/app/_components/json-ld";
 import {
   isLocale,
   defaultLocale,
@@ -46,11 +35,23 @@ export default async function HomePage({
   const h = dict.home;
   const href = (p: string) => localized(locale, p);
 
-  const companions: { icon: IconName; name: string; desc: string }[] = [
-    { icon: "compass", ...h.companions.guide },
-    { icon: "book", ...h.companions.learn },
-    { icon: "spark", ...h.companions.explore },
-    { icon: "heart", ...h.companions.care },
+  const companionMode = (
+    id: string,
+    label: string,
+    icon: IconName,
+    copy: { name: string; desc: string },
+  ): MascotMode => ({
+    id,
+    label,
+    icon,
+    mascot: `/assets/kler/mascot/kler-${id}.png`,
+    ...copy,
+  });
+  const companions: MascotMode[] = [
+    companionMode("guide", "Guide", "compass", h.companions.guide),
+    companionMode("learn", "Learn", "book", h.companions.learn),
+    companionMode("explore", "Explore", "spark", h.companions.explore),
+    companionMode("care", "Care", "heart", h.companions.care),
   ];
 
   const principles: { icon: IconName; title: string; body: string }[] = [
@@ -58,8 +59,6 @@ export default async function HomePage({
     { icon: "users", ...h.eco.family },
     { icon: "glasses", ...h.eco.beyond },
   ];
-
-  const faqs = dict.pricing.faqs.map((f) => ({ question: f.q, answer: f.a }));
 
   return (
     <>
@@ -75,7 +74,7 @@ export default async function HomePage({
               <Icon name="spark" size={14} /> {h.eyebrow}
             </Eyebrow>
             <h1 className="mt-5 font-display text-4xl font-bold leading-[1.1] tracking-tight text-navy sm:text-5xl lg:text-6xl">
-              {h.h1a} <span className="text-gradient">{h.h1b}</span>.
+              {h.h1a} <span className="text-galaxy">{h.h1b}</span>.
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-muted">
               {h.intro}
@@ -92,25 +91,18 @@ export default async function HomePage({
                 {dict.common.explore}
               </ButtonLink>
             </div>
-            <dl className="mt-12 grid max-w-md grid-cols-3 gap-6">
-              {[
-                ["1.2M+", h.stats.families],
-                ["4.9★", h.stats.rating],
-                ["99.98%", h.stats.uptime],
-              ].map(([stat, label]) => (
-                <div key={label}>
-                  <dt className="font-display text-2xl font-bold text-navy">
-                    {stat}
-                  </dt>
-                  <dd className="text-sm text-muted">{label}</dd>
-                </div>
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
+              {h.feel.tags.slice(0, 3).map((tag) => (
+                <li key={tag} className="inline-flex items-center gap-2">
+                  <Icon name="check" size={16} className="shrink-0 text-mint" />
+                  {tag}
+                </li>
               ))}
-            </dl>
+            </ul>
           </Reveal>
 
           <Reveal delay={0.15}>
             <div className="relative mx-auto w-full max-w-md">
-              <div className="absolute inset-0 -z-10 rounded-[48px] bg-gradient-to-br from-galaxy/10 to-mint/10" />
               <Image
                 src="/assets/hero_1.png"
                 alt="KLER, a friendly purple-and-white border collie AI companion wearing round glasses"
@@ -118,7 +110,7 @@ export default async function HomePage({
                 height={1254}
                 priority
                 sizes="(max-width: 1024px) 90vw, 460px"
-                className="rounded-[48px] drop-shadow-2xl"
+                className="rounded-hero shadow-lift"
               />
             </div>
           </Reveal>
@@ -129,32 +121,15 @@ export default async function HomePage({
       <section className="py-20" aria-labelledby="companions-h">
         <Container>
           <Reveal className="max-w-2xl">
-            <Eyebrow>{h.companions.eyebrow}</Eyebrow>
             <h2
               id="companions-h"
-              className="mt-4 font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
+              className="font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
             >
               {h.companions.title}
             </h2>
             <p className="mt-4 text-lg text-muted">{h.companions.subtitle}</p>
           </Reveal>
-          <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {companions.map((c) => (
-              <StaggerItem key={c.name}>
-                <HoverLift>
-                  <Card className="h-full transition-shadow hover:shadow-lift">
-                    <IconBadge name={c.icon} />
-                    <h3 className="mt-5 font-display text-lg font-semibold text-navy">
-                      {c.name}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-muted">
-                      {c.desc}
-                    </p>
-                  </Card>
-                </HoverLift>
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <KlerMascotStage modes={companions} />
         </Container>
       </section>
 
@@ -162,10 +137,9 @@ export default async function HomePage({
       <section className="bg-navy py-20 text-white" aria-labelledby="eco-h">
         <Container className="grid items-center gap-12 lg:grid-cols-2">
           <Reveal className="order-2 lg:order-1">
-            <Eyebrow>{h.eco.eyebrow}</Eyebrow>
             <h2
               id="eco-h"
-              className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl"
+              className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
             >
               {h.eco.title}
             </h2>
@@ -194,7 +168,7 @@ export default async function HomePage({
               width={1394}
               height={1128}
               sizes="(max-width: 1024px) 80vw, 420px"
-              className="rounded-[40px]"
+              className="rounded-plate"
             />
           </Reveal>
         </Container>
@@ -209,7 +183,7 @@ export default async function HomePage({
               className="text-center font-display text-3xl font-bold tracking-tight text-navy sm:text-4xl"
             >
               {h.feel.titleA}{" "}
-              <span className="text-gradient">{h.feel.titleB}</span>
+              <span className="text-galaxy">{h.feel.titleB}</span>
             </h2>
           </Reveal>
           <Stagger className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-3">
@@ -229,7 +203,7 @@ export default async function HomePage({
       <section className="pb-8">
         <Container>
           <Reveal>
-            <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-galaxy to-mint px-8 py-16 text-center text-white sm:px-16">
+            <div className="relative overflow-hidden rounded-plate bg-gradient-to-br from-galaxy to-mint px-8 py-16 text-center text-white sm:px-16">
               <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 {h.cta.title}
               </h2>
@@ -239,17 +213,12 @@ export default async function HomePage({
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <ButtonLink
                   href={href("/pricing")}
-                  variant="secondary"
-                  className="!bg-white !text-galaxy-700"
+                  variant="inverse"
                   icon="arrow"
                 >
                   {dict.common.seePricing}
                 </ButtonLink>
-                <ButtonLink
-                  href={href("/contact")}
-                  variant="ghost"
-                  className="!text-white hover:!bg-white/15"
-                >
+                <ButtonLink href={href("/contact")} variant="inverseGhost">
                   {dict.common.talkToTeam}
                 </ButtonLink>
               </div>
@@ -259,7 +228,6 @@ export default async function HomePage({
       </section>
 
       <JsonLd data={softwareAppSchema} />
-      <JsonLd data={faqSchema(faqs)} />
     </>
   );
 }
